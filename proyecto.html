@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zen Pomodoro</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        background: radial-gradient(circle at top, #1e293b, #0f172a);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: #f1f5f9;
+    }
+
+    .app {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        backdrop-filter: blur(20px);
+        padding: 40px;
+        border-radius: 30px;
+        text-align: center;
+        width: 340px;
+        box-shadow: 0 0 40px rgba(0,0,0,0.6);
+    }
+
+    h1 {
+        font-weight: 300;
+        letter-spacing: 2px;
+        margin-bottom: 20px;
+        color: #e2e8f0;
+    }
+
+    .progress-ring {
+        position: relative;
+        width: 200px;
+        height: 200px;
+        margin: 20px auto;
+    }
+
+    svg {
+        transform: rotate(-90deg);
+    }
+
+    circle {
+        fill: none;
+        stroke-width: 10;
+        stroke-linecap: round;
+    }
+
+    .bg {
+        stroke: rgba(255,255,255,0.1);
+    }
+
+    .progress {
+        stroke: #38bdf8;
+        stroke-dasharray: 565;
+        stroke-dashoffset: 0;
+        transition: stroke-dashoffset 1s linear;
+    }
+
+    .timer {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 36px;
+        font-weight: 200;
+    }
+
+    .mode {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #94a3b8;
+    }
+
+    .buttons {
+        margin-top: 25px;
+    }
+
+    button {
+        border: none;
+        padding: 10px 18px;
+        margin: 5px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .start {
+        background: #22c55e;
+        color: white;
+    }
+
+    .start:hover {
+        background: #16a34a;
+    }
+
+    .secondary {
+        background: rgba(255,255,255,0.1);
+        color: #e2e8f0;
+    }
+
+    .secondary:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+    .footer {
+        margin-top: 20px;
+        font-size: 12px;
+        color: #64748b;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="app">
+    <h1>ZEN POMODORO</h1>
+
+    <div class="progress-ring">
+        <svg width="200" height="200">
+            <circle class="bg" cx="100" cy="100" r="90"></circle>
+            <circle class="progress" cx="100" cy="100" r="90"></circle>
+        </svg>
+        <div class="timer" id="timer">25:00</div>
+    </div>
+
+    <div class="mode" id="mode">Focus Mode</div>
+
+    <div class="buttons">
+        <button class="start" onclick="startTimer()">Start</button>
+        <button class="secondary" onclick="pauseTimer()">Pause</button>
+        <button class="secondary" onclick="resetTimer()">Reset</button>
+    </div>
+
+    <div class="footer">Breathe • Focus • Repeat</div>
+</div>
+
+<audio id="alarm">
+    <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg">
+</audio>
+
+<script>
+let focusTime = 25 * 60;
+let breakTime = 5 * 60;
+let timeLeft = focusTime;
+let totalTime = focusTime;
+let timer;
+let isRunning = false;
+let isFocus = true;
+
+const timerDisplay = document.getElementById("timer");
+const modeDisplay = document.getElementById("mode");
+const progressCircle = document.querySelector(".progress");
+const alarm = document.getElementById("alarm");
+
+const circumference = 2 * Math.PI * 90;
+progressCircle.style.strokeDasharray = circumference;
+
+function updateDisplay() {
+    const minutes = Math.floor(timeLeft / 60);
+    const seconds = timeLeft % 60;
+    timerDisplay.textContent =
+        `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
+
+    const offset = circumference - (timeLeft / totalTime) * circumference;
+    progressCircle.style.strokeDashoffset = offset;
+}
+
+function startTimer() {
+    if (isRunning) return;
+    isRunning = true;
+
+    timer = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+
+        if (timeLeft <= 0) {
+            alarm.play();
+            clearInterval(timer);
+            isRunning = false;
+            isFocus = !isFocus;
+            timeLeft = isFocus ? focusTime : breakTime;
+            totalTime = timeLeft;
+            modeDisplay.textContent = isFocus ? "Focus Mode" : "Break Mode";
+            updateDisplay();
+        }
+    }, 1000);
+}
+
+function pauseTimer() {
+    clearInterval(timer);
+    isRunning = false;
+}
+
+function resetTimer() {
+    clearInterval(timer);
+    isRunning = false;
+    isFocus = true;
+    timeLeft = focusTime;
+    totalTime = focusTime;
+    modeDisplay.textContent = "Focus Mode";
+    updateDisplay();
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
